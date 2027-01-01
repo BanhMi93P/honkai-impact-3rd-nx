@@ -159,6 +159,9 @@ Edit `sdmc:/switch/Honkai-Impact-3rd-nx/config.txt` with any text editor:
 | `perf_hud` | `0` / `1` | `0` | Show performance overlay at launch |
 | `perf_csv` | `0` / `1` | `0` | Write 1 Hz `logs/perf.csv` telemetry |
 
+### Troubleshooting: "Connection Failure" on First Launch
+If you staged game files with an earlier installer and see **"Connection Failure"** (with `ModuleNotFoundError: No module named '_sqlite3'` in `logs/server70.log`), you do **not** need to re-copy the 20 GB game data. Open `sdmc:/switch/Honkai-Impact-3rd-nx/python/stdlib-arm64-v8a.imy` as a ZIP archive (using 7-Zip or WinRAR) and extract all 48 `.so` files into `sdmc:/switch/Honkai-Impact-3rd-nx/python/stdlib-native/arm64-v8a/`. (All current installers now do this automatically.)
+
 ---
 
 ## 3. Controls (Hướng dẫn nút điều khiển)

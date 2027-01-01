@@ -536,6 +536,30 @@ async function startInstall() {
     await extractList(state.apkFile, apkSrv, (n) => `server70/${n.slice('assets/server70/'.length)}`);
     await extractList(state.apkFile, apkPy, (n) => `python/${n.slice('assets/chaquopy/'.length)}`);
 
+    // Unpack native Python stdlib extensions (including _sqlite3, _socket, _ssl) from stdlib-arm64-v8a.imy
+    const stdlibImyEntry = apkPy.find((e) => e.name === 'assets/chaquopy/stdlib-arm64-v8a.imy');
+    if (stdlibImyEntry) {
+      const imyBytes = await readEntryBytes(state.apkFile, stdlibImyEntry);
+      const imyBlob = new Blob([imyBytes]);
+      const imyZip = await parseZip64(imyBlob);
+      let unpackedCnt = 0;
+      for (const sub of imyZip.entries) {
+        if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (sub.name.endsWith('/')) continue;
+        const destRel = `python/stdlib-native/arm64-v8a/${sub.name}`;
+        const parent = await getDirForPath(appDir, destRel);
+        const fname = destRel.split('/').pop();
+        if (resume && await fileMatchesSize(parent, fname, sub.uncompSize)) {
+          unpackedCnt++;
+          continue;
+        }
+        const raw = await readEntryBytes(imyBlob, sub);
+        await writeRawFile(appDir, destRel, raw);
+        unpackedCnt++;
+      }
+      log(`Unpacked ${unpackedCnt} native Python stdlib modules -> python/stdlib-native/arm64-v8a/.`, 'ok');
+    }
+
     log(`[3/5] Building pure-STORED base.apk (${apkAssets.length} assets)...`);
     const baseFh = await appDir.getFileHandle('base.apk', { create: true });
     const baseWriter = await baseFh.createWritable();
@@ -963,6 +987,35 @@ try {
         } finally { $src.Dispose() }
     }
 
+    # Unpack native Python stdlib extensions (including _sqlite3, _socket, _ssl) from stdlib-arm64-v8a.imy
+    $stdlibImy = [IO.Path]::Combine($outApp, 'python', 'stdlib-arm64-v8a.imy')
+    if ([IO.File]::Exists($stdlibImy)) {
+        $pyStdNative = [IO.Path]::Combine($outApp, 'python', 'stdlib-native', 'arm64-v8a')
+        [void][IO.Directory]::CreateDirectory($pyStdNative)
+        $imyZip = [IO.Compression.ZipFile]::OpenRead($stdlibImy)
+        $imyCount = 0
+        try {
+            foreach ($se in $imyZip.Entries) {
+                if ($se.FullName.EndsWith('/')) { continue }
+                $sdst = [IO.Path]::Combine($pyStdNative, ($se.FullName -replace '/', '\\'))
+                if ($Resume -and [IO.File]::Exists($sdst) -and ([IO.FileInfo]::new($sdst)).Length -eq $se.Length) {
+                    $imyCount++
+                    continue
+                }
+                Ensure-ParentDir $sdst
+                $ssrc = $se.Open()
+                try {
+                    $sfs = [IO.File]::Create($sdst)
+                    try { Copy-StreamWithBuf $ssrc $sfs $buf } finally { $sfs.Dispose() }
+                } finally { $ssrc.Dispose() }
+                $imyCount++
+            }
+        } finally {
+            $imyZip.Dispose()
+        }
+        Write-Host ("  Unpacked {0} native Python stdlib modules -> python\\stdlib-native\\arm64-v8a\\" -f $imyCount) -ForegroundColor Green
+    }
+
     # [3/5] Build pure-STORED (METHOD=0) base.apk directly (PS 5.1 NoCompression writes DEFLATE!)
     $baseApk = [IO.Path]::Combine($outApp, 'base.apk')
     $baseTmp = $baseApk + '.tmp'
@@ -1273,6 +1326,15 @@ def main():
                 dst = OUT / "python" / n[len("assets/chaquopy/"):]
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(zin.read(i))
+                if n == "assets/chaquopy/stdlib-arm64-v8a.imy":
+                    nat_dir = OUT / "python" / "stdlib-native" / "arm64-v8a"
+                    nat_dir.mkdir(parents=True, exist_ok=True)
+                    with zipfile.ZipFile(dst, "r") as zimy:
+                        for sub in zimy.infolist():
+                            if sub.filename.endswith("/"): continue
+                            sdst = nat_dir / sub.filename
+                            sdst.parent.mkdir(parents=True, exist_ok=True)
+                            sdst.write_bytes(zimy.read(sub))
             elif n.startswith("assets/") and not n.startswith("assets/Video/"):
                 raw = zin.read(i)
                 if n in ("assets/bin/Data/boot.config", "assets/bin/Data/Managed/Metadata/global-metadata.dat"):

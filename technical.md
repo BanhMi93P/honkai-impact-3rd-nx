@@ -837,3 +837,12 @@
 - **Kiểm chứng smoke test thật (`.tmp/test_install_bh3_nx.bat` qua `cmd.exe /c`):**
   - `node --check docs/app.js` & `docs/zip64.js` PASS; `BAT_BYTES=25445`, `NON_ASCII=0`, `BARE_LF=0`, `PS_PARSE_ERRORS=0`.
   - **`ALL DONE in 8.3s`, `BAT_EXIT=0`:** `base.apk` **`1,480/1,480` entries, `NON_STORED=0`, `TESTZIP=None`** (`547.6 MB`); `LIBS_AND_LOOSE_OK=True`; `VERIFY_TXT_OK=True` (`44,047 B`, `BOM=False`); `CN_STUBS_OK=True` (`2` smoke stubs); **`ZIP64_TAIL_OK=True`** (`server-static/.../PatchConfig.xmf` @ **`31.34 GB`**, byte-exact); `RELEASE_OVERLAY_OK=True` (`12` files).
+
+### Hotfix bộ cài — Thiếu giải nén `stdlib-arm64-v8a.imy` gây `Connection Failure` (`_sqlite3`) (2027-01-02)
+- **Triệu chứng người dùng (`logs/server70.log`):** Unity hiện popup `Connection Failure`, log báo `ModuleNotFoundError: No module named '_sqlite3'`.
+- **Nguyên nhân gốc:** `source/bh3_server70.c:43-64` nạp 21 module native Python 3.11 (`_sqlite3`, `_socket`, `_ssl`, `_json`, `_hashlib`, `select`, ...) từ `python/stdlib-native/arm64-v8a/*.cpython-311.so`, nhưng trong APK các `.so` này nằm lồng bên trong ZIP `assets/chaquopy/stdlib-arm64-v8a.imy` (`48` entries). Máy tác giả đã giải nén thủ công từ M4 nên chạy bình thường, còn cả 4 bộ cài (`docs/app.js` Browser / `.bat` / `.py`, `tools/stage_sd.py`) trước đó chỉ copy nguyên file `.imy` mà chưa bung ra `python/stdlib-native/arm64-v8a/`.
+- **Đã sửa cả 4 đường cài + [README.md](file:///e:/!port/Honkai%20Impact%203rd/README.md):**
+  - `docs/app.js` (Browser Web Installer): `readEntryBytes()` → `new Blob()` → `parseZip64()` bung toàn bộ `48` file `.so` vào `python/stdlib-native/arm64-v8a/`.
+  - `docs/app.js` (1-click Windows `.bat`): `[IO.Compression.ZipFile]::OpenRead()` bung `python\stdlib-arm64-v8a.imy` → `python\stdlib-native\arm64-v8a\`.
+  - `docs/app.js` (`.py` offline) & `tools/stage_sd.py`: `zipfile.ZipFile` bung ngay khi trích `stdlib-arm64-v8a.imy`.
+- **Kiểm chứng:** `BROWSER_ZIP64_IMY_OK=True` (`48` entries, `21/21` required, `_sqlite3.cpython-311.so = 112,584 B`, magic `7f454c46`); `BAT_STDLIB_NATIVE_OK=True` (`TOTAL_SO=48`, `REQUIRED_VERIFIED=21/21` khớp kích thước & ELF magic); `node --check`, `PS_PARSE_ERRORS=0`, `py_compile` (`stage_sd.py` & `.py` sinh ra) đều PASS.

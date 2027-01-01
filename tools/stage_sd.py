@@ -98,6 +98,21 @@ def stage_apk(out_dir: Path, apk_path: Path = APK_PATH, skip_videos: bool = True
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     with zin.open(info) as fi, open(dst, "wb") as fo:
                         shutil.copyfileobj(fi, fo, 262144)
+                    if name == "assets/chaquopy/stdlib-arm64-v8a.imy":
+                        nat_dir = py_dir / "stdlib-native" / "arm64-v8a"
+                        nat_dir.mkdir(parents=True, exist_ok=True)
+                        unpacked = 0
+                        with zipfile.ZipFile(dst, "r") as zimy:
+                            for sub in zimy.infolist():
+                                if sub.filename.endswith("/"):
+                                    continue
+                                sdst = nat_dir / sub.filename
+                                if not sdst.exists() or sdst.stat().st_size != sub.file_size:
+                                    sdst.parent.mkdir(parents=True, exist_ok=True)
+                                    with zimy.open(sub) as sfi, open(sdst, "wb") as sfo:
+                                        shutil.copyfileobj(sfi, sfo, 262144)
+                                unpacked += 1
+                        print(f"  [py] Unpacked {unpacked} native stdlib .so modules -> python/stdlib-native/arm64-v8a/")
                 continue
 
             if name.startswith("assets/"):
