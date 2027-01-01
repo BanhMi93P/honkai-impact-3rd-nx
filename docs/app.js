@@ -45,7 +45,7 @@ const CN_AKPK_STUB = new Uint8Array([
 const I18N = {
   vi: {
     title: 'Honkai Impact 3rd v7.0 — Switch Web Installer',
-    subtitle: 'Chuẩn bị file trực tiếp lên thẻ nhớ Nintendo Switch (100% xử lý cục bộ trên trình duyệt, không tải file lên máy chủ nào).',
+    subtitle: 'Chuẩn bị file ra bất kỳ thư mục nào trên ổ cứng PC (nhanh hơn, rồi tự copy vào Switch) hoặc thẳng lên thẻ nhớ SD (100% xử lý cục bộ, không tải file lên máy chủ nào).',
     compatChecking: 'Đang kiểm tra hỗ trợ trình duyệt...',
     compatOk: 'Trình duyệt hỗ trợ ghi trực tiếp lên thẻ nhớ (File System Access API + ZIP64 Streaming).',
     compatNo: 'Trình duyệt này chưa hỗ trợ ghi trực tiếp thư mục (showDirectoryPicker). Hãy dùng Chrome / Edge / Brave trên PC, hoặc bấm "Tải script Python offline (.py)" ở bước 3.',
@@ -68,19 +68,19 @@ const I18N = {
     resumeLabel: 'Bỏ qua file đã tồn tại & khớp dung lượng (Resume)',
     estLabel: 'Dung lượng ước tính trên thẻ nhớ:',
     step3Title: 'Chọn thư mục đích & Cài đặt',
-    destTitle: 'Thẻ nhớ Switch (gốc sdmc:/ hoặc switch/Honkai-Impact-3rd-nx/)',
-    destHint: 'Chưa chọn thư mục đích',
+    destTitle: 'Thư mục lưu đầu ra (bất kỳ thư mục nào trên PC, hoặc gốc thẻ SD sdmc:/)',
+    destHint: 'Chưa chọn thư mục lưu — khuyên chọn ổ SSD/HDD trên PC cho nhanh rồi copy switch/Honkai-Impact-3rd-nx/ vào thẻ SD',
     btnStart: 'Bắt đầu cài đặt',
     btnCancel: 'Dừng lại',
     btnPyDl: 'Tải script Python offline (.py)',
-    doneTitle: 'Hoàn tất chuẩn bị thẻ nhớ!',
+    doneTitle: 'Hoàn tất chuẩn bị file!',
     doneBody:
-      'Nếu chưa chọn gói Release ở bước 1, hãy tải <code>Honkai-Impact-3rd-nx-v1.0.zip</code> từ GitHub Releases và giải nén ghi đè vào <code>sdmc:/</code>. Khi mở game trên Switch, giữ <strong>R</strong> khi mở một game bất kỳ để vào <code>hbmenu</code> chế độ <strong>Full RAM</strong> (không chạy ở Applet Mode).',
+      'Nếu lưu trên ổ PC, hãy copy thư mục <code>switch/Honkai-Impact-3rd-nx/</code> vào <code>sdmc:/switch/</code> trên thẻ nhớ Switch. Nếu chưa chọn gói Release ở bước 1, hãy tải <code>Honkai-Impact-3rd-nx-v1.0.zip</code> từ GitHub Releases và giải nén ghi đè vào <code>sdmc:/</code>. Khi mở game trên Switch, giữ <strong>R</strong> khi mở một game bất kỳ để vào <code>hbmenu</code> chế độ <strong>Full RAM</strong> (không chạy ở Applet Mode).',
     footerNote: '100% client-side · Không thu thập dữ liệu · Không phân phối tài sản bản quyền.',
   },
   en: {
     title: 'Honkai Impact 3rd v7.0 — Switch Web Installer',
-    subtitle: 'Prepare Nintendo Switch SD card files directly in your browser (100% local streaming — zero uploads).',
+    subtitle: 'Prepare Nintendo Switch files to any folder on your PC (faster, then copy to SD) or directly onto your SD card (100% local streaming — zero uploads).',
     compatChecking: 'Checking browser support...',
     compatOk: 'Your browser supports direct SD card writing (File System Access API + ZIP64 Streaming).',
     compatNo: 'This browser does not support direct folder access (showDirectoryPicker). Please use Chrome / Edge / Brave on desktop, or click "Download Offline Python Script (.py)" in Step 3.',
@@ -103,14 +103,14 @@ const I18N = {
     resumeLabel: 'Skip existing files with matching size (Resume)',
     estLabel: 'Estimated SD card usage:',
     step3Title: 'Select Destination & Install',
-    destTitle: 'Switch SD card (root sdmc:/ or switch/Honkai-Impact-3rd-nx/)',
-    destHint: 'No destination folder selected',
+    destTitle: 'Output folder (any folder on your PC drive, or Switch SD card root sdmc:/)',
+    destHint: 'No output folder selected — saving to a PC SSD/HDD first and copying switch/Honkai-Impact-3rd-nx/ to SD is faster',
     btnStart: 'Start Install',
     btnCancel: 'Cancel',
     btnPyDl: 'Download Offline Python Script (.py)',
-    doneTitle: 'SD card preparation complete!',
+    doneTitle: 'File preparation complete!',
     doneBody:
-      'If you did not select the Release ZIP in Step 1, extract <code>Honkai-Impact-3rd-nx-v1.0.zip</code> from GitHub Releases directly to <code>sdmc:/</code> (overwrite). On Switch, hold <strong>R</strong> while launching any title to open <code>hbmenu</code> in <strong>Full RAM mode</strong> (Applet Mode is not supported).',
+      'If you saved to a PC folder, copy <code>switch/Honkai-Impact-3rd-nx/</code> to <code>sdmc:/switch/</code> on your Switch SD card. If you did not select the Release ZIP in Step 1, extract <code>Honkai-Impact-3rd-nx-v1.0.zip</code> from GitHub Releases directly to <code>sdmc:/</code> (overwrite). On Switch, hold <strong>R</strong> while launching any title to open <code>hbmenu</code> in <strong>Full RAM mode</strong> (Applet Mode is not supported).',
     footerNote: '100% client-side · No telemetry · No copyrighted game assets distributed.',
   },
 };
@@ -342,15 +342,17 @@ async function onPickDest() {
     state.destRoot = dir;
     if (dir.name === 'Honkai-Impact-3rd-nx') {
       state.destAppDir = dir;
+      $('status-dest').textContent = `OK · ${dir.name}/`;
+    } else if (dir.name.toLowerCase() === 'switch') {
+      state.destAppDir = await dir.getDirectoryHandle('Honkai-Impact-3rd-nx', { create: true });
+      $('status-dest').textContent = `OK · ${dir.name}/Honkai-Impact-3rd-nx/`;
     } else {
       const sw = await dir.getDirectoryHandle('switch', { create: true });
       state.destAppDir = await sw.getDirectoryHandle('Honkai-Impact-3rd-nx', { create: true });
+      $('status-dest').textContent = `OK · ${dir.name}/switch/Honkai-Impact-3rd-nx/`;
     }
     $('slot-dest').className = 'file-slot ready';
     $('status-dest').className = 'file-status ok';
-    $('status-dest').textContent = dir.name === 'Honkai-Impact-3rd-nx'
-      ? `OK · ${dir.name}/`
-      : `OK · ${dir.name}/switch/Honkai-Impact-3rd-nx/`;
     log(`Destination set: ${$('status-dest').textContent}`, 'ok');
     updateStartReady();
   } catch (err) {

@@ -57,7 +57,7 @@ Open the **[Honkai Impact 3rd Switch Web Installer](https://banhmi93p.github.io/
    - **Voice Pack:** `JP Only + CN Stubs` *(Recommended, saves `3.62 GB`)* / `JP + CN All` / `CN Only` *(saves `3.87 GB`)* / `Core BGM/SFX Only` *(saves `7.49 GB`)*.
    - **CG Videos (`.usm`):** `Skip CG .usm` *(saves `6.24 GB`)* or `Keep All CG .usm`.
    - **Resume mode:** skip files that already exist with matching size (enabled by default).
-5. Click **Select Destination** and choose your Switch SD card root (`sdmc:/`) or `sdmc:/switch/Honkai-Impact-3rd-nx/`.
+5. Click **Choose Folder** and select **any folder on your PC drive** *(recommended for faster SSD/HDD speed — copy `switch/Honkai-Impact-3rd-nx/` to `sdmc:/switch/` afterward)*, **or** select your Switch SD card root (`sdmc:/`) / `switch/` directly.
 6. Click **Start Install** — the installer automatically:
    - Extracts the 23 required `arm64-v8a` `.so` libraries → `lib/`
    - Extracts `server70/` & Python 3.11 runtime (`python/`)

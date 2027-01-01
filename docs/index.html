@@ -14,7 +14,7 @@
       <div class="hero-body">
         <h1 data-i18n="title">Honkai Impact 3rd v7.0 — Switch Web Installer</h1>
         <p class="sub" data-i18n="subtitle">
-          Chuẩn bị file trực tiếp lên thẻ nhớ Nintendo Switch (100% xử lý cục bộ trên trình duyệt, không tải file lên máy chủ nào).
+          Chuẩn bị file ra bất kỳ thư mục nào trên ổ cứng PC (nhanh hơn, rồi tự copy vào Switch) hoặc thẳng lên thẻ nhớ SD (100% xử lý cục bộ, không tải file lên máy chủ nào).
         </p>
         <div class="badges">
           <span class="badge">100% Native deko3d</span>
@@ -115,8 +115,8 @@
       <h2><span class="step-num">3</span> <span data-i18n="step3Title">Chọn thư mục đích &amp; Cài đặt</span></h2>
       <div class="file-slot" id="slot-dest">
         <div class="file-info">
-          <div class="file-title" data-i18n="destTitle">Thẻ nhớ Switch (gốc <code>sdmc:/</code> hoặc <code>switch/Honkai-Impact-3rd-nx/</code>)</div>
-          <div id="status-dest" class="file-status" data-i18n="destHint">Chưa chọn thư mục đích</div>
+          <div class="file-title" data-i18n="destTitle">Thư mục lưu đầu ra (bất kỳ thư mục nào trên PC, hoặc gốc thẻ SD <code>sdmc:/</code>)</div>
+          <div id="status-dest" class="file-status" data-i18n="destHint">Chưa chọn thư mục lưu — khuyên chọn ổ SSD/HDD trên PC cho nhanh rồi copy <code>switch/Honkai-Impact-3rd-nx/</code> vào thẻ SD</div>
         </div>
         <button id="btn-dest" class="btn" type="button" data-i18n="chooseFolder">Chọn thư mục</button>
       </div>
@@ -141,9 +141,9 @@
     </section>
 
     <section id="done-card" class="card banner ok" style="display:none">
-      <strong data-i18n="doneTitle">Hoàn tất chuẩn bị thẻ nhớ!</strong>
+      <strong data-i18n="doneTitle">Hoàn tất chuẩn bị file!</strong>
       <div data-i18n-html="doneBody" style="margin-top:6px">
-        Nếu chưa chọn gói Release ở bước 1, hãy tải <code>Honkai-Impact-3rd-nx-v1.0.zip</code> từ GitHub Releases và giải nén ghi đè vào <code>sdmc:/</code>. Khi mở game trên Switch, giữ <strong>R</strong> khi mở một game bất kỳ để vào <code>hbmenu</code> chế độ <strong>Full RAM</strong> (không chạy ở Applet Mode).
+        Nếu lưu trên ổ PC, hãy copy thư mục <code>switch/Honkai-Impact-3rd-nx/</code> vào <code>sdmc:/switch/</code> trên thẻ nhớ Switch. Nếu chưa chọn gói Release ở bước 1, hãy tải <code>Honkai-Impact-3rd-nx-v1.0.zip</code> từ GitHub Releases và giải nén ghi đè vào <code>sdmc:/</code>. Khi mở game trên Switch, giữ <strong>R</strong> khi mở một game bất kỳ để vào <code>hbmenu</code> chế độ <strong>Full RAM</strong> (không chạy ở Applet Mode).
       </div>
     </section>
 
