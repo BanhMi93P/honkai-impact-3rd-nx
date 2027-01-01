@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Honkai Impact 3rd v7.0 — Switch Web Installer</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img class="app-icon" src="icon.jpg" alt="Honkai Impact 3rd Switch icon" />
+      <div class="hero-body">
+        <h1 data-i18n="title">Honkai Impact 3rd v7.0 — Switch Web Installer</h1>
+        <p class="sub" data-i18n="subtitle">
+          Chuẩn bị file trực tiếp lên thẻ nhớ Nintendo Switch (100% xử lý cục bộ trên trình duyệt, không tải file lên máy chủ nào).
+        </p>
+        <div class="badges">
+          <span class="badge">100% Native deko3d</span>
+          <span class="badge">FAT32 Safe (&lt;4 GB/file)</span>
+          <span class="badge gold">ZIP64 Streaming</span>
+          <span class="badge">Author: <a href="https://github.com/BanhMi93P" target="_blank" rel="noopener">Bánh Mì (BanhMi93P)</a></span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btn-lang-vi" class="active" type="button">VI</button>
+          <button id="btn-lang-en" type="button">EN</button>
+        </div>
+        <a class="btn gold" href="https://ko-fi.com/banhmi93p" target="_blank" rel="noopener">Ko-fi</a>
+      </div>
+    </header>
+
+    <div id="compat-banner" class="banner info" data-i18n="compatChecking">
+      Đang kiểm tra hỗ trợ trình duyệt...
+    </div>
+
+    <!-- Step 1: Source Files -->
+    <section class="card">
+      <h2><span class="step-num">1</span> <span data-i18n="step1Title">Chọn 2 file nguồn (+ gói Release tùy chọn)</span></h2>
+      <div class="file-grid">
+        <div id="slot-apk" class="file-slot">
+          <div class="file-info">
+            <div class="file-title">1. <code>bh3_global_local_signed_1.0(1).apk</code> <span style="color:#f59e0b">*</span></div>
+            <div id="status-apk" class="file-status" data-i18n="apkHint">~777 MB · APK Android arm64-v8a (Unity 2017.4.18f1 + server70)</div>
+          </div>
+          <label class="btn" for="input-apk" data-i18n="chooseFile">Chọn file</label>
+          <input id="input-apk" class="file-input-hidden" type="file" accept=".apk,.zip" />
+        </div>
+
+        <div id="slot-res" class="file-slot">
+          <div class="file-info">
+            <div class="file-title">2. <code>bh3-2023-resources(1).zip</code> <span style="color:#f59e0b">*</span></div>
+            <div id="status-res" class="file-status" data-i18n="resHint">~29.19 GB · Gói ZIP64 tài nguyên đầy đủ v7.0 (KHÔNG giải nén tay)</div>
+          </div>
+          <label class="btn" for="input-res" data-i18n="chooseFile">Chọn file</label>
+          <input id="input-res" class="file-input-hidden" type="file" accept=".zip" />
+        </div>
+
+        <div id="slot-rel" class="file-slot">
+          <div class="file-info">
+            <div class="file-title">3. <code>Honkai-Impact-3rd-nx-v1.0.zip</code> <span style="color:var(--muted);font-weight:400" data-i18n="optional">(tùy chọn)</span></div>
+            <div id="status-rel" class="file-status" data-i18n="relHint">Tải từ GitHub Releases — tự cài .nro, shaders.dkpack, config.txt &amp; 7 file server70 vá sẵn cho Switch</div>
+          </div>
+          <label class="btn" for="input-rel" data-i18n="chooseFile">Chọn file</label>
+          <input id="input-rel" class="file-input-hidden" type="file" accept=".zip" />
+        </div>
+      </div>
+
+      <details class="help">
+        <summary data-i18n="whereTitle">Tôi cần tìm đúng 2 file nào &amp; lưu ý bản quyền?</summary>
+        <ul data-i18n-html="whereBody">
+          <li><strong><code>bh3_global_local_signed_1.0(1).apk</code></strong> (~776.84 MB) — bản APK <code>arm64-v8a</code> Honkai Impact 3rd v7.0 Global Offline.</li>
+          <li><strong><code>bh3-2023-resources(1).zip</code></strong> (~29.19 GB) — gói ZIP64 tài nguyên đi kèm. <strong>Giữ nguyên file nén</strong>, không đổi tên và không giải nén trước.</li>
+          <li>Repo và trình cài này <strong>KHÔNG chứa hay cung cấp</strong> file game có bản quyền. Bạn phải tự dùng bản sao hợp pháp của mình.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Step 2: Options -->
+    <section class="card">
+      <h2><span class="step-num">2</span> <span data-i18n="step2Title">Tùy chọn dung lượng thẻ nhớ</span></h2>
+      <div class="opts-grid">
+        <div class="opt-group">
+          <label class="group-lbl" for="opt-voice" data-i18n="voiceLabel">Gói lồng tiếng (Audio .pck)</label>
+          <select id="opt-voice">
+            <option value="jp" selected>JP Only + CN Stubs (Khuyên dùng · tiết kiệm 3.62 GB)</option>
+            <option value="all">JP + CN Full (Đầy đủ)</option>
+            <option value="cn">CN Only (Tiết kiệm 3.87 GB)</option>
+            <option value="none">Chỉ BGM/SFX gốc (Tiết kiệm 7.49 GB)</option>
+          </select>
+        </div>
+        <div class="opt-group">
+          <label class="group-lbl" data-i18n="extraLabel">Video &amp; Tiện ích</label>
+          <label class="check-row">
+            <input id="opt-keep-cg" type="checkbox" />
+            <span data-i18n="keepCgLabel">Giữ toàn bộ CG .usm (+6.24 GB)</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-resume" type="checkbox" checked />
+            <span data-i18n="resumeLabel">Bỏ qua file đã tồn tại &amp; khớp dung lượng (Resume)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="est-box">
+        <span data-i18n="estLabel">Dung lượng ước tính trên thẻ nhớ:</span>
+        <strong id="est-size">~20.5 GB</strong>
+      </div>
+    </section>
+
+    <!-- Step 3: Destination & Install -->
+    <section class="card">
+      <h2><span class="step-num">3</span> <span data-i18n="step3Title">Chọn thư mục đích &amp; Cài đặt</span></h2>
+      <div class="file-slot" id="slot-dest">
+        <div class="file-info">
+          <div class="file-title" data-i18n="destTitle">Thẻ nhớ Switch (gốc <code>sdmc:/</code> hoặc <code>switch/Honkai-Impact-3rd-nx/</code>)</div>
+          <div id="status-dest" class="file-status" data-i18n="destHint">Chưa chọn thư mục đích</div>
+        </div>
+        <button id="btn-dest" class="btn" type="button" data-i18n="chooseFolder">Chọn thư mục</button>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-start" class="btn primary" type="button" disabled data-i18n="btnStart">Bắt đầu cài đặt</button>
+        <button id="btn-cancel" class="btn danger" type="button" disabled data-i18n="btnCancel">Dừng lại</button>
+        <button id="btn-py-dl" class="btn" type="button" data-i18n="btnPyDl">Tải script Python offline (.py)</button>
+      </div>
+
+      <div class="prog-wrap">
+        <div class="prog-bar"><div id="prog-fill" class="prog-fill"></div></div>
+        <div class="prog-stats">
+          <span id="prog-pct">0.0%</span>
+          <span id="prog-files">0 / 0 files</span>
+          <span id="prog-bytes">0.00 / 0.00 GB</span>
+          <span id="prog-speed">0.0 MB/s</span>
+        </div>
+      </div>
+
+      <div id="log-box" class="log-box" aria-live="polite"></div>
+    </section>
+
+    <section id="done-card" class="card banner ok" style="display:none">
+      <strong data-i18n="doneTitle">Hoàn tất chuẩn bị thẻ nhớ!</strong>
+      <div data-i18n-html="doneBody" style="margin-top:6px">
+        Nếu chưa chọn gói Release ở bước 1, hãy tải <code>Honkai-Impact-3rd-nx-v1.0.zip</code> từ GitHub Releases và giải nén ghi đè vào <code>sdmc:/</code>. Khi mở game trên Switch, giữ <strong>R</strong> khi mở một game bất kỳ để vào <code>hbmenu</code> chế độ <strong>Full RAM</strong> (không chạy ở Applet Mode).
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Contributor: <a href="https://github.com/BanhMi93P" target="_blank" rel="noopener"><strong>Bánh Mì (BanhMi93P)</strong></a> ·
+        <a href="https://github.com/BanhMi93P/honkai-impact-3rd-nx" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a href="https://github.com/BanhMi93P/honkai-impact-3rd-nx/releases" target="_blank" rel="noopener">Releases</a> ·
+        <a href="https://ko-fi.com/banhmi93p" target="_blank" rel="noopener">Ko-fi</a>
+      </p>
+      <p data-i18n="footerNote">100% client-side · Không thu thập dữ liệu · Không phân phối tài sản bản quyền.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
