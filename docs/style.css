@@ -132,6 +132,48 @@ code {
   color: #e0f2fe;
 }
 
+.firefox-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(15, 23, 42, 0.92) 100%);
+}
+.firefox-copy strong {
+  display: block;
+  font-size: 0.98rem;
+  color: #f0f9ff;
+  margin-bottom: 4px;
+}
+.firefox-copy p {
+  margin: 0;
+  color: #bae6fd;
+  font-size: 0.9rem;
+}
+.firefox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.step-note {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+  font-size: 0.87rem;
+}
+
+.browser-no-fs #slot-dest,
+.browser-no-fs #btn-start,
+.browser-no-fs #btn-cancel {
+  opacity: 0.55;
+}
+
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);

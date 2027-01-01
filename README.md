@@ -67,7 +67,7 @@ Open the **[Honkai Impact 3rd Switch Web Installer](https://banhmi93p.github.io/
    - Generates **60-byte Wwise AKPK stubs** for skipped CN voice packs so the game never prompts to download HD audio
    - Overlays the optional Release ZIP last and creates `save/`, `cache/`, `logs/`.
 
-*(Using Firefox or Safari? Click **Download Offline Python Installer** on the Web Installer page, or use Method B below.)*
+*(Using **Firefox** or **Safari**? Open the same Web Installer page, pick your Step 2 options, and click **Download 1-Click Windows Installer (`.bat` — No Python Needed)** — it uses built-in Windows PowerShell + `.NET ZipFile` ZIP64 with native Windows file/folder pickers and builds a pure-`STORED` `base.apk`. macOS/Linux users can click **Download Offline Python Installer (`.py`)** or use Method B below.)*
 
 ### Method B (Offline CLI) — `tools/stage_sd.py`
 If you prefer maximum native PC disk speed or don't use a Chromium browser, place both files in the project folder and run:

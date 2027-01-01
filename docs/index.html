@@ -36,9 +36,25 @@
       Đang kiểm tra hỗ trợ trình duyệt...
     </div>
 
+    <div id="firefox-callout" class="banner info firefox-callout" style="display:none">
+      <div class="firefox-copy">
+        <strong data-i18n="ffCalloutTitle">Đang dùng Firefox / Safari? Dùng bộ cài 1-click Windows (.bat)</strong>
+        <p data-i18n-html="ffCalloutBody">
+          Firefox không cho phép web ghi trực tiếp vào thư mục (<code>showDirectoryPicker</code>). Thay vào đó, hãy chọn tùy chọn dung lượng ở <strong>Bước 2</strong> bên dưới rồi tải bộ cài <strong>1-click Windows (.bat)</strong> — dùng sẵn PowerShell + .NET ZIP64 của Windows (<strong>không cần cài Python</strong>, tốc độ SSD gốc, chọn được bất kỳ thư mục PC hoặc thẻ SD).
+        </p>
+      </div>
+      <div class="firefox-actions">
+        <button id="btn-bat-dl-top" class="btn primary" type="button" data-i18n="btnBatDl">Tải bộ cài 1-click Windows (.bat) — Không cần Python</button>
+        <button id="btn-py-dl-top" class="btn" type="button" data-i18n="btnPyDl">Tải script Python offline (.py)</button>
+      </div>
+    </div>
+
     <!-- Step 1: Source Files -->
     <section class="card">
       <h2><span class="step-num">1</span> <span data-i18n="step1Title">Chọn 2 file nguồn (+ gói Release tùy chọn)</span></h2>
+      <div id="step1-ff-note" class="step-note" style="display:none" data-i18n="step1FfNote">
+        Trên Firefox / Safari, bạn KHÔNG cần chọn 2 file 29 GB tại đây. Hãy chọn tùy chọn ở Bước 2 rồi tải file .bat — script sẽ tự nhận file nằm cùng thư mục hoặc mở cửa sổ chọn file của Windows.
+      </div>
       <div class="file-grid">
         <div id="slot-apk" class="file-slot">
           <div class="file-info">
@@ -124,6 +140,7 @@
       <div class="action-row">
         <button id="btn-start" class="btn primary" type="button" disabled data-i18n="btnStart">Bắt đầu cài đặt</button>
         <button id="btn-cancel" class="btn danger" type="button" disabled data-i18n="btnCancel">Dừng lại</button>
+        <button id="btn-bat-dl" class="btn gold" type="button" data-i18n="btnBatDl">Tải bộ cài 1-click Windows (.bat) — Không cần Python</button>
         <button id="btn-py-dl" class="btn" type="button" data-i18n="btnPyDl">Tải script Python offline (.py)</button>
       </div>
 

@@ -825,3 +825,15 @@
   - `bh3_global_local_signed_1.0(1).apk` (`776.84 MB`): **`2,445` entries / `2.5 ms`**, `boot.config = "wait-for-native-debugger=0"`, `libil2cpp.so = 268,495,880 B`.
   - `bh3-2023-resources(1).zip` (`29.19 GB` ZIP64): **`2,388` entries / `3.4 ms`**, **`1,859` entry `>4 GB`**, last entry @ `31,338,072,372 B`, `Data/Verify.txt = 57,940 B` (`422` lines), sample `.usm` @ `26.55 GB` magic `43524944` (`CRID`).
   - `StoredZipWriter` PASS `zipfile.testzip() = None`; `node --check docs/app.js` & `py_compile tools/stage_sd.py` PASS.
+
+### Web Installer — Bộ cài 1-click Windows `.bat` cho Firefox / Safari (2027-01-01)
+- **Nguyên nhân lỗi trên Firefox:** Mozilla cố ý không hỗ trợ File System Access API (`window.showDirectoryPicker`); không dùng OPFS vì sẽ ghi ~29 GB vào profile Firefox trên ổ `C:`.
+- **Giải pháp không cần Python (`docs/index.html`, `docs/style.css`, `docs/app.js`, `README.md`):**
+  - Chuyển cảnh báo trên trình duyệt thiếu `showDirectoryPicker` thành khung thông tin xanh thân thiện (`#firefox-callout`), không bắt chọn 2 file 29 GB trên web, và ưu tiên nút chính **`install_bh3_nx.bat`**.
+  - Polyglot `.bat` + PowerShell 5.1 `-STA` (pure ASCII, CRLF, không `EnableDelayedExpansion` nên đường dẫn có `!` như `E:\!port\` an toàn).
+  - Auto-detect 2 file nguồn + optional Release ZIP cùng thư mục hoặc mở `OpenFileDialog` / `FolderBrowserDialog` (`TopMost`).
+  - **Fix pitfall .NET Framework 4.8:** `[IO.Compression.CompressionLevel]::NoCompression` vẫn ghi `METHOD=8 (DEFLATE)` → tự viết `base.apk` thuần **`METHOD=0 (STORED)`** bằng `[IO.FileStream]` + `[IO.BinaryWriter]` (đọc `_crc32` / `Crc32` từ `ZipArchiveEntry`).
+  - Ghi `Data/Verify.txt` dạng UTF-8 **không BOM** (LF), tạo stub Wwise AKPK 60 byte cho `*_CN*.pck`, overlay Release ZIP cuối cùng để giữ 7 file `server70/*.py` vá sẵn cho Switch.
+- **Kiểm chứng smoke test thật (`.tmp/test_install_bh3_nx.bat` qua `cmd.exe /c`):**
+  - `node --check docs/app.js` & `docs/zip64.js` PASS; `BAT_BYTES=25445`, `NON_ASCII=0`, `BARE_LF=0`, `PS_PARSE_ERRORS=0`.
+  - **`ALL DONE in 8.3s`, `BAT_EXIT=0`:** `base.apk` **`1,480/1,480` entries, `NON_STORED=0`, `TESTZIP=None`** (`547.6 MB`); `LIBS_AND_LOOSE_OK=True`; `VERIFY_TXT_OK=True` (`44,047 B`, `BOM=False`); `CN_STUBS_OK=True` (`2` smoke stubs); **`ZIP64_TAIL_OK=True`** (`server-static/.../PatchConfig.xmf` @ **`31.34 GB`**, byte-exact); `RELEASE_OVERLAY_OK=True` (`12` files).
