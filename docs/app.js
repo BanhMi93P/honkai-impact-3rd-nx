@@ -32,6 +32,7 @@ const KEEP_LIBS = new Set([
   'libssl_python.so',
   'libcrypto_python.so',
   'libkqpatch.so',
+  'libtersafe2.so',
 ]);
 
 // Valid 60-byte Wwise AKPK empty bank stub (suppresses HD audio download prompt)

@@ -846,3 +846,8 @@
   - `docs/app.js` (1-click Windows `.bat`): `[IO.Compression.ZipFile]::OpenRead()` bung `python\stdlib-arm64-v8a.imy` → `python\stdlib-native\arm64-v8a\`.
   - `docs/app.js` (`.py` offline) & `tools/stage_sd.py`: `zipfile.ZipFile` bung ngay khi trích `stdlib-arm64-v8a.imy`.
 - **Kiểm chứng:** `BROWSER_ZIP64_IMY_OK=True` (`48` entries, `21/21` required, `_sqlite3.cpython-311.so = 112,584 B`, magic `7f454c46`); `BAT_STDLIB_NATIVE_OK=True` (`TOTAL_SO=48`, `REQUIRED_VERIFIED=21/21` khớp kích thước & ELF magic); `node --check`, `PS_PARSE_ERRORS=0`, `py_compile` (`stage_sd.py` & `.py` sinh ra) đều PASS.
+
+### Hotfix bộ cài #2 — Thiếu `libtersafe2.so` trong `KEEP_LIBS` (2027-01-02)
+- **Triệu chứng người dùng (`logs/server70.log`, `570 B`):** bản vá `_sqlite3` đã hoạt động (`HTTP=127.0.0.1:8081`, `TCP=127.0.0.1:16100`, `GET /query_dispatch -> 200`, `GET /query_gateway -> 200`), nhưng game đứng sau `query_gateway` mà chưa gọi `DataVersion.unity3d`.
+- **Nguyên nhân gốc:** Đối chiếu toàn bộ `36` `.so` trong APK với mọi chuỗi đường dẫn trong `source/` phát hiện đúng **1 file duy nhất còn thiếu** trong `KEEP_LIBS` là **`libtersafe2.so`** (`source/bh3_unity_boot.c:2876`, `source/so_util.c:897`). Thiếu file này khiến `MonoGameEntry.OnAcceptAgreement()` gọi `MonoMTP.TpInit()` → `Tp2Sdk.Tp2Ioctl()` ném `EntryPointNotFoundException` và dừng ở `Connecting to network...`.
+- **Đã sửa:** thêm `libtersafe2.so` vào `KEEP_LIBS` trong [docs/app.js](file:///e:/!port/Honkai%20Impact%203rd/docs/app.js) (áp dụng đồng thời cho Web Installer, `.bat`, `.py`) và [tools/stage_sd.py](file:///e:/!port/Honkai%20Impact%203rd/tools/stage_sd.py); cập nhật `23 → 24` `.so` và Troubleshooting trong [README.md](file:///e:/!port/Honkai%20Impact%203rd/README.md).

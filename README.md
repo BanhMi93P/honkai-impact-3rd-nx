@@ -59,7 +59,7 @@ Open the **[Honkai Impact 3rd Switch Web Installer](https://banhmi93p.github.io/
    - **Resume mode:** skip files that already exist with matching size (enabled by default).
 5. Click **Choose Folder** and select **any folder on your PC drive** *(recommended for faster SSD/HDD speed — copy `switch/Honkai-Impact-3rd-nx/` to `sdmc:/switch/` afterward)*, **or** select your Switch SD card root (`sdmc:/`) / `switch/` directly.
 6. Click **Start Install** — the installer automatically:
-   - Extracts the 23 required `arm64-v8a` `.so` libraries → `lib/`
+   - Extracts the 24 required `arm64-v8a` `.so` libraries → `lib/`
    - Extracts `server70/` & Python 3.11 runtime (`python/`)
    - Builds a **pure-`STORED` `base.apk`** for O(1) zero-overhead `apkfs.c` reads on Switch
    - Extracts selected resources directly into `files/` and `resources/` (streaming straight to SD with zero full-file RAM buffering)
@@ -117,7 +117,7 @@ sdmc:/
         │   ├── boot.config                   <-- Extracted from APK
         │   └── Managed/Metadata/
         │       └── global-metadata.dat       <-- Extracted from APK
-        ├── lib/                              <-- 23 arm64-v8a .so libs (from APK)
+        ├── lib/                              <-- 24 arm64-v8a .so libs (from APK)
         ├── python/                           <-- Chaquopy Python 3.11 runtime (from APK)
         ├── server70/                         <-- Offline server70 (keep 7 patched .py from Release!)
         ├── resources/server-static/          <-- From bh3-2023-resources(1).zip
@@ -159,8 +159,12 @@ Edit `sdmc:/switch/Honkai-Impact-3rd-nx/config.txt` with any text editor:
 | `perf_hud` | `0` / `1` | `0` | Show performance overlay at launch |
 | `perf_csv` | `0` / `1` | `0` | Write 1 Hz `logs/perf.csv` telemetry |
 
-### Troubleshooting: "Connection Failure" on First Launch
-If you staged game files with an earlier installer and see **"Connection Failure"** (with `ModuleNotFoundError: No module named '_sqlite3'` in `logs/server70.log`), you do **not** need to re-copy the 20 GB game data. Open `sdmc:/switch/Honkai-Impact-3rd-nx/python/stdlib-arm64-v8a.imy` as a ZIP archive (using 7-Zip or WinRAR) and extract all 48 `.so` files into `sdmc:/switch/Honkai-Impact-3rd-nx/python/stdlib-native/arm64-v8a/`. (All current installers now do this automatically.)
+### Troubleshooting: "Connection Failure" or Stuck on "Connecting to network..."
+If you staged game files with an earlier installer, two missing files can halt startup right after boot:
+- **"Connection Failure"** (`ModuleNotFoundError: No module named '_sqlite3'` in `logs/server70.log`): missing `python/stdlib-native/arm64-v8a/` (48 `.so` files unpacked from `python/stdlib-arm64-v8a.imy`).
+- **Stuck on "Connecting to network..."** right after `GET /query_gateway -> 200`: missing `lib/libtersafe2.so` (`MonoGameEntry.OnAcceptAgreement()` calls `libtersafe2.so`).
+
+All current installers (Web Installer, `.bat`, `.py`, and `tools/stage_sd.py`) include both fixes automatically. Simply hard-refresh (`Ctrl+F5`) the Web Installer and re-run with **Resume ON** pointing to your existing folder / SD card (no need to re-copy the 20 GB game files).
 
 ---
 

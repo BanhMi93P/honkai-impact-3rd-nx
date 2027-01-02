@@ -51,6 +51,7 @@ KEEP_LIBS = [
     "libssl_python.so",
     "libcrypto_python.so",
     "libkqpatch.so",
+    "libtersafe2.so",
 ]
 
 
